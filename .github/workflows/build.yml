@@ -12,18 +12,18 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Instalar Node.js y Java 17
+      - name: Instalar Node.js y Java 21
         uses: actions/setup-node@v4
         with:
           node-version: '20'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Inicializar Capacitor y Android
+      - name: Preparar proyecto y Capacitor
         run: |
-          npm init -y
+          echo '{"name":"idolo-ser-leyenda","version":"1.0.0"}' > package.json
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Idolo Ser Leyenda" "com.idolo.serleyenda" --web-dir=www
           npx cap add android
