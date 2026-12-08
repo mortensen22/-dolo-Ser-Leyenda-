@@ -21,6 +21,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Preparar proyecto y Capacitor
         run: |
           echo '{"name":"idolo-ser-leyenda","version":"1.0.0"}' > package.json
@@ -33,7 +36,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Subir APK descargable
         uses: actions/upload-artifact@v4
