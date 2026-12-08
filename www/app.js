@@ -77,7 +77,6 @@
   var state = null;
   var activeTab = "match";
   var shopSub = "bienes";
-  var matchCtx = null;
 
   function toast(msg, type) {
     var el = document.getElementById("toast");
@@ -115,7 +114,6 @@
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-  // Poblar clubes VIP en creación
   var clubSel = document.getElementById("inp-club");
   CLUBS.forEach(function (c, idx) {
     var o = document.createElement("option");
@@ -136,7 +134,6 @@
     document.getElementById("vip-club-wrap").classList.toggle("hidden", !perks.elegirClub);
   }
 
-  // --- NAVEGACIÓN PRINCIPAL ---
   document.getElementById("btn-home").onclick = function () {
     hideToast();
     document.getElementById("top-title").textContent = "ÍDOLO: SER LEYENDA";
@@ -224,7 +221,6 @@
   };
   document.getElementById("btn-hof-back").onclick = function () { showScreen("screen-menu"); };
 
-  // --- DEBUTAR ---
   document.getElementById("btn-start").onclick = function () {
     var idx = perks.elegirClub ? parseInt(clubSel.value, 10) : 0;
     var club = CLUBS[idx] || CLUBS[0];
@@ -252,9 +248,9 @@
       ownedItems: [],
       sponsor: null,
       club: club,
-      clubHistory: {}, // { clubName: { seasons, matches, goals, cleanSheets, titles, retiredNumber } }
-      trophies: [],    // { name, year, club, jersey }
-      seasonLog: [],   // historial año por año
+      clubHistory: {},
+      trophies: [],
+      seasonLog: [],
       careerTotals: { matches: 0, goals: 0, assists: 0, cleanSheets: 0, titles: 0, ballonDors: 0, intlCaps: 0 },
       seasonStats: { matches: 0, goals: 0, assists: 0, cleanSheets: 0, ratings: [], titles: 0 },
       freeSkips: 3,
@@ -314,7 +310,6 @@
     rec.titles++;
   }
 
-  // --- ACTUALIZAR HUD ---
   function updateHUD() {
     var ovr = calcOVR();
     document.getElementById("top-title").innerHTML =
@@ -355,9 +350,6 @@
     else renderCoperoTab();
   }
 
-  // =========================================================
-  // TAB 1: PARTIDOS Y TEMPORADA
-  // =========================================================
   function renderMatchTab() {
     var box = document.getElementById("tab-content");
     if (state.matchDay > state.totalMatches) {
@@ -448,7 +440,19 @@
     state.cash += state.club.wage + spPay;
   }
 
-  // --- PARTIDO EN ETAPA 1 (En Etapa 2 se reemplaza por el Motor Canvas 2D completo) ---
   function startInteractiveMatch(rivalName, rivalRating, compName, isTitle, isIntl) {
     var ovr = calcOVR();
-    var chances =
+    var chances = state.rel.dt >= 35 ? 4 : 2;
+    var step = 0, myGoals = 0, oppGoals = 0, heroPoints = 0;
+    var box = document.getElementById("tab-content");
+
+    function renderTurn() {
+      if (step >= chances) {
+        finishInteractiveMatch(rivalName, compName, isTitle, isIntl, myGoals, oppGoals, heroPoints);
+        return;
+      }
+      var min = Math.round(12 + step * (76 / chances));
+      var isGK = state.pos === "ARQ";
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">' +
+  
