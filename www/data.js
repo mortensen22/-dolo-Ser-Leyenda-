@@ -273,4 +273,138 @@ window.GAME_DATA = {
       '<rect x="16" y="24" width="48" height="20" fill="#cbd5e1"/>' +
       '<rect x="35" y="31" width="10" height="13" fill="#0f172a"/></svg>';
   }
-};
+,
+  NATIONAL_TOURNAMENTS: [
+    {
+      id: "WORLD_CUP",
+      name: "Copa del Mundo",
+      cycleYears: 4,
+      startYear: 2026,
+      teamsCount: 48,
+      format: "GROUPS_12X4_R32",
+      confedSlots: {
+        CSAF: { direct: 6, playoff: 1 },
+        CEFA: { direct: 16, playoff: 0 },
+        CNAC: { direct: 6, playoff: 2 },
+        CAFC: { direct: 9, playoff: 1 },
+        CASF: { direct: 8, playoff: 1 },
+        COFC: { direct: 1, playoff: 1 }
+      }
+    },
+    {
+      id: "COPA_CONTINENTAL_AM",
+      name: "Copa Continental América",
+      cycleYears: 4,
+      startYear: 2028,
+      teamsCount: 16,
+      format: "GROUPS_4X4_QF",
+      confedSlots: { CSAF: { direct: 10 }, CNAC: { direct: 6 } }
+    },
+    {
+      id: "COPA_NACIONES_EU",
+      name: "Copa de Naciones Europea",
+      cycleYears: 4,
+      startYear: 2028,
+      teamsCount: 24,
+      format: "GROUPS_6X4_R16",
+      confedSlots: { CEFA: { direct: 24 } }
+    },
+    {
+      id: "COPA_NORTE_CARIBE",
+      name: "Copa del Norte y Caribe",
+      cycleYears: 2,
+      startYear: 2027,
+      teamsCount: 16,
+      format: "GROUPS_4X4_QF",
+      confedSlots: { CNAC: { direct: 16 } }
+    },
+    {
+      id: "COPA_NACIONES_AF",
+      name: "Copa de Naciones Africana",
+      cycleYears: 2,
+      startYear: 2027,
+      teamsCount: 24,
+      format: "GROUPS_6X4_R16",
+      confedSlots: { CAFC: { direct: 24 } }
+    },
+    {
+      id: "COPA_NACIONES_AS",
+      name: "Copa de Naciones Asiática",
+      cycleYears: 4,
+      startYear: 2027,
+      teamsCount: 24,
+      format: "GROUPS_6X4_R16",
+      confedSlots: { CASF: { direct: 24 } }
+    },
+    {
+      id: "SUPERCOPA_INTERCONT",
+      name: "Supercopa Intercontinental",
+      cycleYears: 4,
+      startYear: 2026,
+      teamsCount: 2,
+      format: "SINGLE_FINAL",
+      participants: ["COPA_CONTINENTAL_AM_CHAMPION", "COPA_NACIONES_EU_CHAMPION"]
+    }
+  ],
+
+  NATIONAL_TEAMS: [
+    // CSAF (Sudamérica)
+    { id: "NT_ARG", name: "Argentina", code: "ARG", confed: "CSAF", rating: 94, callupReq: 82, color: "#6CABDD", stripe: "#FFFFFF", pattern: "stripes" },
+    { id: "NT_BRA", name: "Brasil", code: "BRA", confed: "CSAF", rating: 92, callupReq: 81, color: "#FFDF00", stripe: "#009C3B", pattern: "solid" },
+    { id: "NT_URU", name: "Uruguay", code: "URU", confed: "CSAF", rating: 88, callupReq: 78, color: "#5BC2E7", stripe: "#111111", pattern: "solid" },
+    { id: "NT_COL", name: "Colombia", code: "COL", confed: "CSAF", rating: 87, callupReq: 77, color: "#FCD116", stripe: "#003893", pattern: "hoop" },
+    { id: "NT_ECU", name: "Ecuador", code: "ECU", confed: "CSAF", rating: 83, callupReq: 74, color: "#FFDD00", stripe: "#034EA2", pattern: "hoop" },
+    { id: "NT_PAR", name: "Paraguay", code: "PAR", confed: "CSAF", rating: 80, callupReq: 71, color: "#D52B1E", stripe: "#FFFFFF", pattern: "stripes" },
+    { id: "NT_VEN", name: "Venezuela", code: "VEN", confed: "CSAF", rating: 79, callupReq: 70, color: "#6F1D32", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_CHI", name: "Chile", code: "CHI", confed: "CSAF", rating: 78, callupReq: 69, color: "#D52B1E", stripe: "#0039A6", pattern: "solid" },
+    { id: "NT_PER", name: "Perú", code: "PER", confed: "CSAF", rating: 77, callupReq: 68, color: "#FFFFFF", stripe: "#D91023", pattern: "sash" },
+    { id: "NT_BOL", name: "Bolivia", code: "BOL", confed: "CSAF", rating: 74, callupReq: 64, color: "#007A3D", stripe: "#FCD116", pattern: "solid" },
+
+    // CEFA (Europa)
+    { id: "NT_ESP", name: "España", code: "ESP", confed: "CEFA", rating: 94, callupReq: 83, color: "#AA151B", stripe: "#F1BF00", pattern: "solid" },
+    { id: "NT_FRA", name: "Francia", code: "FRA", confed: "CEFA", rating: 93, callupReq: 83, color: "#002395", stripe: "#ED2939", pattern: "solid" },
+    { id: "NT_ENG", name: "Inglaterra", code: "ENG", confed: "CEFA", rating: 92, callupReq: 82, color: "#FFFFFF", stripe: "#002366", pattern: "solid" },
+    { id: "NT_GER", name: "Alemania", code: "GER", confed: "CEFA", rating: 91, callupReq: 81, color: "#FFFFFF", stripe: "#111111", pattern: "solid" },
+    { id: "NT_POR", name: "Portugal", code: "POR", confed: "CEFA", rating: 90, callupReq: 80, color: "#E42518", stripe: "#006600", pattern: "half" },
+    { id: "NT_NED", name: "Países Bajos", code: "NED", confed: "CEFA", rating: 89, callupReq: 79, color: "#F36C21", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_ITA", name: "Italia", code: "ITA", confed: "CEFA", rating: 88, callupReq: 79, color: "#0066CC", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_BEL", name: "Bélgica", code: "BEL", confed: "CEFA", rating: 86, callupReq: 77, color: "#E30613", stripe: "#111111", pattern: "solid" },
+    { id: "NT_CRO", name: "Croacia", code: "CRO", confed: "CEFA", rating: 85, callupReq: 76, color: "#FF0000", stripe: "#FFFFFF", pattern: "half" },
+    { id: "NT_SUI", name: "Suiza", code: "SUI", confed: "CEFA", rating: 83, callupReq: 74, color: "#D52B1E", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_DEN", name: "Dinamarca", code: "DEN", confed: "CEFA", rating: 83, callupReq: 74, color: "#C60C30", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_AUT", name: "Austria", code: "AUT", confed: "CEFA", rating: 82, callupReq: 73, color: "#ED2939", stripe: "#FFFFFF", pattern: "hoop" },
+    { id: "NT_TUR", name: "Turquía", code: "TUR", confed: "CEFA", rating: 82, callupReq: 73, color: "#E30A17", stripe: "#FFFFFF", pattern: "hoop" },
+    { id: "NT_NOR", name: "Noruega", code: "NOR", confed: "CEFA", rating: 81, callupReq: 72, color: "#BA0C2F", stripe: "#00205B", pattern: "solid" },
+    { id: "NT_POL", name: "Polonia", code: "POL", confed: "CEFA", rating: 80, callupReq: 71, color: "#FFFFFF", stripe: "#DC143C", pattern: "half" },
+    { id: "NT_SRB", name: "Serbia", code: "SRB", confed: "CEFA", rating: 80, callupReq: 71, color: "#C6363C", stripe: "#FFFFFF", pattern: "solid" },
+
+    // CNAC (Norte y Centroamérica)
+    { id: "NT_USA", name: "Estados Unidos", code: "USA", confed: "CNAC", rating: 82, callupReq: 72, color: "#FFFFFF", stripe: "#002868", pattern: "solid" },
+    { id: "NT_MEX", name: "México", code: "MEX", confed: "CNAC", rating: 81, callupReq: 72, color: "#006847", stripe: "#CE1126", pattern: "solid" },
+    { id: "NT_CAN", name: "Canadá", code: "CAN", confed: "CNAC", rating: 80, callupReq: 70, color: "#FF0000", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_PAN", name: "Panamá", code: "PAN", confed: "CNAC", rating: 76, callupReq: 66, color: "#DA121A", stripe: "#072357", pattern: "solid" },
+    { id: "NT_CRC", name: "Costa Rica", code: "CRC", confed: "CNAC", rating: 76, callupReq: 66, color: "#CE1126", stripe: "#002B7F", pattern: "solid" },
+    { id: "NT_JAM", name: "Jamaica", code: "JAM", confed: "CNAC", rating: 75, callupReq: 65, color: "#FED100", stripe: "#009B3A", pattern: "solid" },
+
+    // CAFC (África)
+    { id: "NT_MAR", name: "Marruecos", code: "MAR", confed: "CAFC", rating: 85, callupReq: 75, color: "#C1272D", stripe: "#006233", pattern: "solid" },
+    { id: "NT_SEN", name: "Senegal", code: "SEN", confed: "CAFC", rating: 83, callupReq: 74, color: "#FFFFFF", stripe: "#00853F", pattern: "solid" },
+    { id: "NT_NGA", name: "Nigeria", code: "NGA", confed: "CAFC", rating: 82, callupReq: 73, color: "#008751", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_EGY", name: "Egipto", code: "EGY", confed: "CAFC", rating: 81, callupReq: 72, color: "#CE1126", stripe: "#111111", pattern: "solid" },
+    { id: "NT_CIV", name: "Costa de Marfil", code: "CIV", confed: "CAFC", rating: 81, callupReq: 72, color: "#F77F00", stripe: "#009E60", pattern: "solid" },
+    { id: "NT_ALG", name: "Argelia", code: "ALG", confed: "CAFC", rating: 80, callupReq: 71, color: "#FFFFFF", stripe: "#006233", pattern: "solid" },
+    { id: "NT_CMR", name: "Camerún", code: "CMR", confed: "CAFC", rating: 79, callupReq: 70, color: "#007A5E", stripe: "#CE1126", pattern: "solid" },
+    { id: "NT_GHA", name: "Ghana", code: "GHA", confed: "CAFC", rating: 78, callupReq: 69, color: "#FFFFFF", stripe: "#FCD116", pattern: "solid" },
+    { id: "NT_TUN", name: "Túnez", code: "TUN", confed: "CAFC", rating: 77, callupReq: 68, color: "#E70013", stripe: "#FFFFFF", pattern: "solid" },
+
+    // CASF (Asia) y COFC (Oceanía)
+    { id: "NT_JPN", name: "Japón", code: "JPN", confed: "CASF", rating: 84, callupReq: 74, color: "#000555", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_KOR", name: "Corea del Sur", code: "KOR", confed: "CASF", rating: 83, callupReq: 73, color: "#CD2E3A", stripe: "#111111", pattern: "solid" },
+    { id: "NT_IRN", name: "Irán", code: "IRN", confed: "CASF", rating: 80, callupReq: 71, color: "#FFFFFF", stripe: "#DA0000", pattern: "solid" },
+    { id: "NT_AUS", name: "Australia", code: "AUS", confed: "CASF", rating: 79, callupReq: 70, color: "#FFCD00", stripe: "#00843D", pattern: "solid" },
+    { id: "NT_KSA", name: "Arabia Saudita", code: "KSA", confed: "CASF", rating: 78, callupReq: 69, color: "#006C35", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_QAT", name: "Catar", code: "QAT", confed: "CASF", rating: 76, callupReq: 67, color: "#8A1538", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_UZB", name: "Uzbekistán", code: "UZB", confed: "CASF", rating: 76, callupReq: 67, color: "#0099B5", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_IRQ", name: "Irak", code: "IRQ", confed: "CASF", rating: 75, callupReq: 66, color: "#007A3D", stripe: "#FFFFFF", pattern: "solid" },
+    { id: "NT_NZL", name: "Nueva Zelanda", code: "NZL", confed: "COFC", rating: 74, callupReq: 65, color: "#111111", stripe: "#FFFFFF", pattern: "solid" }
+  ]
