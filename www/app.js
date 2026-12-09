@@ -1,82 +1,20 @@
 (function () {
-  var SAVE_KEY = "idolo_ser_leyenda_save_v1";
-  var HOF_KEY = "idolo_ser_leyenda_hof_v1";
+  var D = window.GAME_DATA;
+  var G = window.GAME_MODES;
+  var SAVE_KEY = "idolo_leyenda_v10_save";
+  var HOF_KEY = "idolo_leyenda_v10_hof";
   var mem = {};
 
-  function getStore(k) {
-    try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; }
-  }
-  function setStore(k, v) {
-    mem[k] = v;
-    try { localStorage.setItem(k, v); } catch (e) {}
-  }
+  function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function setStore(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-  var perks = { sinAds: false, saltear: false, elegirClub: false };
-
-  var CLUBS = [
-    { name: "Chascomús Atlético", tier: 2, rating: 60, repReq: 0, wage: 650, rival: "Lezama Unidos" },
-    { name: "Lezama Unidos", tier: 2, rating: 61, repReq: 0, wage: 700, rival: "Chascomús Atlético" },
-    { name: "Temperley Celeste", tier: 2, rating: 66, repReq: 15, wage: 1300, rival: "Quilmes Cervecero" },
-    { name: "Quilmes Cervecero", tier: 2, rating: 67, repReq: 18, wage: 1450, rival: "Temperley Celeste" },
-    { name: "Banfield Taladro", tier: 1, rating: 73, repReq: 30, wage: 2600, rival: "Granate del Sur" },
-    { name: "La Plata Rojo y Blanco", tier: 1, rating: 78, repReq: 42, wage: 4200, rival: "Tripero Bosque FC" },
-    { name: "Avellaneda Academia", tier: 1, rating: 79, repReq: 46, wage: 4600, rival: "Diablo Rojo FC" },
-    { name: "Núñez Banda Roja", tier: 1, rating: 84, repReq: 62, wage: 8500, rival: "La Boca Azul y Oro" },
-    { name: "La Boca Azul y Oro", tier: 1, rating: 84, repReq: 62, wage: 8500, rival: "Núñez Banda Roja" },
-    { name: "Madrid Blanco FC", tier: 1, rating: 92, repReq: 82, wage: 22000, rival: "Cataluña Blaugrana" }
-  ];
-
-  var LIFESTYLE_ITEMS = [
-    { id: "bici", cat: "Movilidad", name: "Bicicleta Urbana", price: 600, life: 4, maint: 20 },
-    { id: "moto1", cat: "Movilidad", name: "Moto 150cc Calle", price: 2400, life: 9, maint: 80 },
-    { id: "moto2", cat: "Movilidad", name: "Moto Deportiva 600cc", price: 8500, life: 16, maint: 250 },
-    { id: "auto1", cat: "Movilidad", name: "Auto Compacto 0km", price: 16000, life: 22, maint: 450 },
-    { id: "auto2", cat: "Movilidad", name: "Coupé Deportiva V8", price: 55000, life: 34, maint: 1400 },
-    { id: "depto", cat: "Propiedad", name: "Departamento 2 Ambientes", price: 25000, life: 25, maint: 600 },
-    { id: "casa1", cat: "Propiedad", name: "Casa de Barrio con Quincho", price: 65000, life: 38, maint: 1500 },
-    { id: "mansion", cat: "Propiedad", name: "Mansión con Cancha Propia", price: 180000, life: 55, maint: 4200 },
-    { id: "reloj", cat: "Lujo", name: "Reloj Suizo de Oro", price: 9000, life: 12, maint: 100 },
-    { id: "sim", cat: "Lujo", name: "Simulador Pro en Casa", price: 4500, life: 8, maint: 60 }
-  ];
-
-  var SPONSORS = [
-    { name: "Taller Don Carlos", fansReq: 15, lifeReq: 0, pay: 300, bonus: 100 },
-    { name: "Bebidas Energéticas Rayo", fansReq: 35, lifeReq: 15, pay: 850, bonus: 250 },
-    { name: "Indumentaria TitanSport", fansReq: 55, lifeReq: 35, pay: 2100, bonus: 600 },
-    { name: "Aerolíneas Globales", fansReq: 75, lifeReq: 60, pay: 5200, bonus: 1500 },
-    { name: "Marca Mundial Élite", fansReq: 90, lifeReq: 85, pay: 12000, bonus: 3500 }
-  ];
-
-  var DILEMMAS = [
-    {
-      text: "La prensa te pregunta por el planteo defensivo del DT tras empatar.",
-      opts: [
-        { label: "Bancar al DT a muerte", dt: 10, team: 4, fans: -3, love: 0, cash: 0 },
-        { label: "Decir que falta ambición", dt: -12, team: 3, fans: 10, love: 0, cash: 0 },
-        { label: "Tirar cassette y no opinar", dt: 2, team: 1, fans: 0, love: 0, cash: 0 }
-      ]
-    },
-    {
-      text: "Tu pareja te pide cenar afuera justo la noche previa a un partido clave.",
-      opts: [
-        { label: "Ir a cenar y volver temprano", dt: -3, team: 0, fans: 0, love: 14, cash: -180, eng: -5 },
-        { label: "Quedarte concentrado descansando", dt: 5, team: 2, fans: 0, love: -10, cash: 0, eng: 6 },
-        { label: "Mandarle flores y video-llamada", dt: 2, team: 0, fans: 0, love: 6, cash: -90, eng: 2 }
-      ]
-    },
-    {
-      text: "Un compañero joven erra un gol hecho y la hinchada lo silba.",
-      opts: [
-        { label: "Abrazarlo delante de la tribuna", dt: 5, team: 12, fans: 6, love: 0, cash: 0 },
-        { label: "Pedirle el cambio al banco", dt: -8, team: -15, fans: 2, love: 0, cash: 0 },
-        { label: "Seguir jugando en silencio", dt: 0, team: 0, fans: 0, love: 0, cash: 0 }
-      ]
-    }
-  ];
-
+  var perks = { sinAds: false, saltear: false, elegirClub: false, restVip: false, goldenBoots: false };
   var state = null;
   var activeTab = "match";
-  var shopSub = "bienes";
+  var shopSub = "botines";
+  var vitrinaSub = "trofeos";
+  var statFilter = "ALL";
 
   function toast(msg, type) {
     var el = document.getElementById("toast");
@@ -97,25 +35,13 @@
     document.getElementById("modal-body").innerHTML = html;
     document.getElementById("modal-overlay").classList.remove("hidden");
   }
-  function closeModal() {
-    document.getElementById("modal-overlay").classList.add("hidden");
-  }
+  function closeModal() { document.getElementById("modal-overlay").classList.add("hidden"); }
 
-  function saveGame() {
-    if (!state) return;
-    setStore(SAVE_KEY, JSON.stringify({ state: state, perks: perks }));
-  }
-  function loadSaved() {
-    try {
-      var raw = getStore(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
-  }
-
-  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function saveGame() { if (state) setStore(SAVE_KEY, JSON.stringify({ state: state, perks: perks })); }
+  function loadSaved() { try { var r = getStore(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 
   var clubSel = document.getElementById("inp-club");
-  CLUBS.forEach(function (c, idx) {
+  D.CLUBS.forEach(function (c, idx) {
     var o = document.createElement("option");
     o.value = idx;
     o.textContent = c.name + " (Nivel " + c.rating + ")";
@@ -128,25 +54,19 @@
     if (saved && saved.state && saved.state.active) {
       btnCont.classList.remove("hidden");
       btnCont.textContent = "▶️ Continuar: " + saved.state.name + " (Temp. " + saved.state.season + ")";
-    } else {
-      btnCont.classList.add("hidden");
-    }
+    } else btnCont.classList.add("hidden");
     document.getElementById("vip-club-wrap").classList.toggle("hidden", !perks.elegirClub);
   }
 
   document.getElementById("btn-home").onclick = function () {
     hideToast();
     document.getElementById("top-title").textContent = "ÍDOLO: SER LEYENDA";
-    document.getElementById("top-sub").textContent = "Menú Principal";
+    document.getElementById("top-sub").textContent = "Carrera Futbolística";
     refreshMenu();
     showScreen("screen-menu");
   };
 
-  function openVip() {
-    hideToast();
-    renderVip();
-    showScreen("screen-vip");
-  }
+  function openVip() { hideToast(); renderVip(); showScreen("screen-vip"); }
   document.getElementById("btn-vip-open").onclick = openVip;
   document.getElementById("btn-menu-vip").onclick = openVip;
   document.getElementById("btn-vip-close").onclick = function () {
@@ -155,43 +75,33 @@
   };
 
   function renderVip() {
-    var list = [
-      { k: "sinAds", txt: "🚫 Cero Publicidad ($1.49)" },
-      { k: "saltear", txt: "⚡ Salteo Ilimitado y Ritmo Rápido ($1.99)" },
-      { k: "elegirClub", txt: "🎯 Elegir Club en Inicio y Traspasos ($1.99)" }
+    var items = [
+      { k: "restVip", txt: "🛌 Descanso VIP (1 vez por partido) ($0.99)" },
+      { k: "saltear", txt: "⚡ Salteo Ilimitado de Partidos ($1.99)" },
+      { k: "elegirClub", txt: "🎯 Elegir Club Inicial y Destinos ($1.99)" },
+      { k: "sinAds", txt: "🚫 Eliminar Publicidad ($1.49)" }
     ];
     var box = document.getElementById("vip-list");
-    box.innerHTML = list.map(function (it) {
-      return '<button type="button" class="btn" data-vip="' + it.k + '">' + (perks[it.k] ? "✅ " : "🔒 ") + it.txt + '</button>';
-    }).join("") + '<button type="button" class="btn btn-gold" id="btn-vip-all">👑 Pack Leyenda Total ($3.99) — Activar Todo</button>';
+    box.innerHTML = items.map(function (it) {
+      return '<button type="button" class="btn-3d" data-vip="' + it.k + '">' + (perks[it.k] ? "✅ " : "🔒 ") + it.txt + '</button>';
+    }).join("") + '<button type="button" class="btn-3d gold" id="btn-vip-all">👑 Pack Leyenda Total ($3.99) — Activar Todo</button>';
 
     box.querySelectorAll("[data-vip]").forEach(function (b) {
       b.onclick = function () {
         var k = b.getAttribute("data-vip");
         perks[k] = !perks[k];
-        saveGame();
-        renderVip();
-        refreshMenu();
+        saveGame(); renderVip(); refreshMenu();
       };
     });
     document.getElementById("btn-vip-all").onclick = function () {
-      perks.sinAds = true; perks.saltear = true; perks.elegirClub = true;
-      saveGame();
-      renderVip();
-      refreshMenu();
+      perks.sinAds = perks.saltear = perks.elegirClub = perks.restVip = true;
+      saveGame(); renderVip(); refreshMenu();
       toast("👑 ¡Pack Leyenda Total activado!", "gold");
     };
   }
 
-  document.getElementById("btn-new").onclick = function () {
-    hideToast();
-    refreshMenu();
-    showScreen("screen-create");
-  };
-  document.getElementById("btn-create-back").onclick = function () {
-    refreshMenu();
-    showScreen("screen-menu");
-  };
+  document.getElementById("btn-new").onclick = function () { hideToast(); refreshMenu(); showScreen("screen-create"); };
+  document.getElementById("btn-create-back").onclick = function () { refreshMenu(); showScreen("screen-menu"); };
   document.getElementById("inp-pos").onchange = function () {
     var map = { ARQ: 1, DEF: 2, VOL: 8, DEL: 9 };
     document.getElementById("inp-num").value = map[this.value] || 10;
@@ -209,27 +119,24 @@
   document.getElementById("btn-hof").onclick = function () {
     var hof = JSON.parse(getStore(HOF_KEY) || "[]");
     var el = document.getElementById("hof-list");
-    if (!hof.length) {
-      el.innerHTML = '<p class="muted small">Todavía no retiraste ninguna leyenda. Completá una carrera para entrar al museo.</p>';
-    } else {
-      el.innerHTML = hof.map(function (h) {
-        return '<div class="line"><strong>#' + h.jersey + ' ' + h.name + '</strong> (' + (h.gender === "F" ? "Fem" : "Masc") + ' • ' + h.pos + ')<br>' +
-          '<span class="small gold">Club Ídolo: ' + h.idolClub + ' • Títulos: ' + h.titles + ' • Balones de Oro: ' + h.ballonDors + '</span></div>';
-      }).join("");
-    }
+    el.innerHTML = hof.length
+      ? hof.map(function (h) {
+          return '<div class="line"><strong>#' + h.jersey + ' ' + h.name + '</strong> (' + h.pos + ')<br>' +
+            '<span class="small gold">Ídolo en: ' + h.idolClub + ' • Títulos: ' + h.titles + ' • Valor Máx: ' + h.maxVal + '</span></div>';
+        }).join("")
+      : '<p class="muted small">Aún no hay leyendas retiradas.</p>';
     showScreen("screen-hof");
   };
   document.getElementById("btn-hof-back").onclick = function () { showScreen("screen-menu"); };
 
   document.getElementById("btn-start").onclick = function () {
-    var idx = perks.elegirClub ? parseInt(clubSel.value, 10) : 0;
-    var club = CLUBS[idx] || CLUBS[0];
+    var idx = perks.elegirClub ? parseInt(clubSel.value, 10) : Math.floor(Math.random() * 3);
+    var club = D.CLUBS[idx] || D.CLUBS[0];
     var jersey = clamp(parseInt(document.getElementById("inp-num").value, 10) || 9, 1, 99);
-    var gender = document.getElementById("inp-gender").value;
 
     state = {
       active: true,
-      gender: gender,
+      gender: document.getElementById("inp-gender").value,
       name: (document.getElementById("inp-name").value || "Jugador").trim(),
       country: document.getElementById("inp-country").value,
       pos: document.getElementById("inp-pos").value,
@@ -237,89 +144,100 @@
       age: 17,
       season: 1,
       matchDay: 1,
-      totalMatches: 9,
+      totalMatches: 8,
       cash: 1200,
-      energy: 95,
-      rep: perks.elegirClub ? club.repReq : 12,
-      rel: { dt: 65, team: 60, fans: 30, love: 50 },
-      skills: { vel: 58, pot: 58, tec: 58, vis: 58, tl: 55 },
-      bootsDurability: 10,
-      bootsBonus: 0,
+      energy: 100,
+      rep: perks.elegirClub ? club.repReq : 10,
+      rel: { dt: 55, team: 60, fans: 25, love: 50 },
+      skills: { vel: 58, pot: 58, tec: 58, vis: 58, tl: 56 },
+      boots: { id: "b1", name: "Clásicos Cuero Negro", dur: 10, bonus: { vel: 1 } },
       ownedItems: [],
+      agentId: "none",
       sponsor: null,
       club: club,
-      clubHistory: {},
+      idolPoints: 8,
+      matchLimits: { trains: 0, relDone: false, vipRestDone: false },
       trophies: [],
-      seasonLog: [],
-      careerTotals: { matches: 0, goals: 0, assists: 0, cleanSheets: 0, titles: 0, ballonDors: 0, intlCaps: 0 },
-      seasonStats: { matches: 0, goals: 0, assists: 0, cleanSheets: 0, ratings: [], titles: 0 },
-      freeSkips: 3,
-      pace: "ALL"
+      records: [], // { season, club, matches, goals, assists, cleanSheets, titles }
+      freeSkips: 3
     };
 
-    ensureClubRecord(club.name);
-    if (club.rating >= 76 && [1, 9, 10].includes(jersey) && state.rep < 55) {
-      state.rel.dt -= 8;
-      toast("La #" + jersey + " tenía dueño pesado en " + club.name + " (-8 Relación DT).", "danger");
-    } else {
-      toast("¡Debut profesional en " + club.name + " con la #" + jersey + "!", "");
-    }
-
+    ensureSeasonRecord();
     saveGame();
     activeTab = "match";
     showScreen("screen-game");
     renderAll();
+    toast("✍️ ¡Debut profesional en " + club.name + " con la #" + jersey + "!", "");
   };
 
+  function getEffectiveSkills() {
+    var res = Object.assign({}, state.skills);
+    if (state.boots && state.boots.dur > 0 && state.boots.bonus) {
+      Object.keys(state.boots.bonus).forEach(function (k) {
+        res[k] = Math.min(99, res[k] + state.boots.bonus[k]);
+      });
+    }
+    return res;
+  }
+
   function calcOVR() {
-    var s = state.skills;
-    var base = Math.round((s.vel + s.pot + s.tec + s.vis + s.tl) / 5);
-    return Math.min(99, base + (state.bootsDurability > 0 ? state.bootsBonus : 0));
+    var s = getEffectiveSkills();
+    return Math.round((s.vel + s.pot + s.tec + s.vis + s.tl) / 5);
+  }
+
+  function calcMarketValue() {
+    var ovr = calcOVR();
+    var ageFactor = state.age <= 24 ? 1.35 : (state.age <= 29 ? 1.15 : (state.age <= 33 ? 0.75 : 0.4));
+    var base = Math.pow(Math.max(1, ovr - 50), 2.35) * 4500 * ageFactor * (1 + state.rep / 120);
+    if (base >= 1000000) return "$" + (base / 1000000).toFixed(1) + "M";
+    return "$" + Math.round(base / 1000) + "K";
+  }
+
+  function getIdolStatus() {
+    var pts = clamp(state.idolPoints, 0, 100);
+    var cur = D.IDOL_RANKS[0];
+    var idx = 0;
+    D.IDOL_RANKS.forEach(function (r, i) { if (pts >= r.min) { cur = r; idx = i; } });
+    return { name: cur.name, step: idx + 1, pts: Math.round(pts) };
   }
 
   function calcLifestyle() {
     var sum = 0;
     state.ownedItems.forEach(function (id) {
-      var it = LIFESTYLE_ITEMS.find(function (x) { return x.id === id; });
+      var it = D.LIFESTYLE.find(function (x) { return x.id === id; });
       if (it) sum += it.life;
     });
     return Math.min(100, sum);
   }
 
-  function ensureClubRecord(clubName) {
-    if (!state.clubHistory[clubName]) {
-      state.clubHistory[clubName] = { seasons: 0, matches: 0, goals: 0, cleanSheets: 0, titles: 0, retiredNumber: null };
+  function getAgent() { return D.AGENTS.find(function (a) { return a.id === state.agentId; }) || D.AGENTS[0]; }
+
+  function ensureSeasonRecord() {
+    var rec = state.records.find(function (r) { return r.season === state.season && r.club === state.club.name; });
+    if (!rec) {
+      rec = { season: state.season, club: state.club.name, matches: 0, goals: 0, assists: 0, cleanSheets: 0, titles: 0 };
+      state.records.push(rec);
     }
-    return state.clubHistory[clubName];
-  }
-
-  function getClubStatus(clubName) {
-    var rec = ensureClubRecord(clubName);
-    if (rec.retiredNumber) return "Leyenda Eterna (#" + rec.retiredNumber + " Retirada)";
-    if (rec.seasons >= 5 || (rec.seasons >= 3 && rec.titles >= 2)) return "Ídolo del Club";
-    if (rec.seasons >= 3 && state.rel.fans >= 70) return "Referente / Capitán";
-    if (rec.seasons >= 2) return "Jugador Asentado";
-    return "Recién Llegado";
-  }
-
-  function addTrophy(name, clubOrCountry) {
-    state.trophies.push({ name: name, year: state.season, club: clubOrCountry, jersey: state.jersey });
-    state.careerTotals.titles++;
-    state.seasonStats.titles++;
-    var rec = ensureClubRecord(state.club.name);
-    rec.titles++;
+    return rec;
   }
 
   function updateHUD() {
-    var ovr = calcOVR();
+    var idol = getIdolStatus();
     document.getElementById("top-title").innerHTML =
       '<span class="jersey">#' + state.jersey + '</span>' + state.name + ' (' + state.age + 'a)';
     document.getElementById("top-sub").textContent =
-      state.pos + ' • ' + state.club.name + ' (' + getClubStatus(state.club.name) + ') • Temp. ' + state.season;
+      state.pos + ' • ' + state.club.name + ' • Temp. ' + state.season;
 
     document.getElementById("v-eng").textContent = Math.round(state.energy) + "%";
     document.getElementById("v-cash").textContent = "$" + state.cash.toLocaleString();
-    document.getElementById("v-ovr").textContent = ovr;
+    document.getElementById("v-ovr").textContent = calcOVR();
+    document.getElementById("v-val").textContent = calcMarketValue();
+
+    document.getElementById("v-idol-rank").textContent = idol.name;
+    document.getElementById("v-idol-pts").textContent = idol.pts + " / 100 pts";
+    var stepsHtml = "";
+    for (var i = 1; i <= 6; i++) stepsHtml += '<div class="idol-seg' + (i <= idol.step ? " on" : "") + '"></div>';
+    document.getElementById("idol-steps").innerHTML = stepsHtml;
 
     document.getElementById("v-dt").textContent = Math.round(state.rel.dt) + "%";
     document.getElementById("b-dt").style.width = state.rel.dt + "%";
@@ -332,10 +250,7 @@
   }
 
   document.querySelectorAll(".tab").forEach(function (t) {
-    t.onclick = function () {
-      activeTab = t.getAttribute("data-tab");
-      renderAll();
-    };
+    t.onclick = function () { activeTab = t.getAttribute("data-tab"); renderAll(); };
   });
 
   function renderAll() {
@@ -345,482 +260,461 @@
     });
     if (activeTab === "match") renderMatchTab();
     else if (activeTab === "train") renderTrainTab();
+    else if (activeTab === "rel") renderRelTab();
     else if (activeTab === "shop") renderShopTab();
     else if (activeTab === "casino") renderCasinoTab();
-    else renderCoperoTab();
+    else renderVitrinaTab();
   }
 
+  // =========================================================
+  // 1. PARTIDOS Y ENERGÍA
+  // =========================================================
   function renderMatchTab() {
     var box = document.getElementById("tab-content");
-    if (state.matchDay > state.totalMatches) {
-      openEndOfSeason();
-      return;
-    }
+    if (state.matchDay > state.totalMatches) { openEndOfSeason(); return; }
 
-    var isWorldClub = (state.season % 4 === 0 && state.matchDay === 9);
-    var isContFinal = (!isWorldClub && state.matchDay === 9 && state.club.tier === 1);
-    var isLeagueFinal = (!isWorldClub && !isContFinal && state.matchDay === 9);
-    var isCup = (state.matchDay === 4 || state.matchDay === 7);
-    var isIntl = (state.matchDay === 5 && state.rep >= 40);
-    var isKey = isWorldClub || isContFinal || isLeagueFinal || isIntl || state.matchDay === 1;
+    var isFinal = state.matchDay === state.totalMatches;
+    var isCup = state.matchDay === 4 || state.matchDay === 6;
+    var comp = isFinal ? (state.club.tier === 1 ? "🏆 FINAL COPA CONTINENTAL" : "🏅 FINAL POR EL ASCENSO")
+      : (isCup ? "🏆 COPA NACIONAL" : "⚽ LIGA OFICIAL");
 
-    if ((state.pace === "KEY" && !isKey) || (state.pace === "YEAR" && !isWorldClub && !isContFinal && !isLeagueFinal)) {
-      var r = CLUBS[Math.floor(Math.random() * CLUBS.length)];
-      simulateQuickMatch(r.name, r.rating, null);
-      renderMatchTab();
-      return;
-    }
-
-    var compName = isWorldClub ? "🌍 FINAL MUNDIAL DE CLUBES"
-      : (isContFinal ? (state.gender === "F" ? "🏆 FINAL LIBERTADORES FEMENINA" : "🏆 FINAL COPA CONTINENTAL")
-      : (isLeagueFinal ? "🏅 FINAL DE LIGA / ASCENSO"
-      : (isIntl ? (state.season % 4 === 0 ? "🌎 MUNDIAL DE SELECCIONES" : "🌎 ELIMINATORIAS / COPA SELECCIÓN")
-      : (isCup ? "🏆 COPA NACIONAL" : "⚽ LIGA LOCAL"))));
-
-    var rival = isWorldClub ? { name: "Campeón Europeo Élite", rating: 91 }
-      : (isIntl ? { name: "Selección Potencia", rating: 84 }
-      : CLUBS.filter(function (c) { return c.name !== state.club.name; })[Math.floor(Math.random() * (CLUBS.length - 1))]);
-
-    var starter = state.rel.dt >= 35;
-    var skipTxt = perks.saltear ? "⚡ Saltear Partido (VIP)" : "⏭️ Saltear (" + state.freeSkips + " gratis)";
+    var rivals = D.CLUBS.filter(function (c) { return c.name !== state.club.name; });
+    var rival = rivals[Math.floor(Math.random() * rivals.length)];
+    var idol = getIdolStatus();
+    var starter = idol.step >= 2 || state.rel.dt >= 40;
 
     box.innerHTML =
-      '<div style="display:flex; justify-content:space-between; margin-bottom:8px;">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">' +
       '<span class="pill">Fecha ' + state.matchDay + '/' + state.totalMatches + '</span>' +
-      '<span class="pill gold">' + compName + '</span></div>' +
+      '<span class="pill gold">' + comp + '</span></div>' +
       '<p>Rival: <strong>' + rival.name + '</strong> (Nivel ' + rival.rating + ')<br>' +
-      '<span class="small muted">' + (starter ? "✅ Vas de titular con la #" + state.jersey : "⚠️ Vas al banco (subí relación con el DT)") + '</span><br>' +
-      '<span class="small muted">Botines/Guantes: ' + (state.bootsDurability > 0 ? state.bootsDurability + " partidos restantes" : "❌ Gastados (comprá en Tienda)") + '</span></p>' +
-      '<button type="button" class="btn btn-primary" id="btn-play">▶️ Jugar Partido</button>' +
-      '<button type="button" class="btn" id="btn-skip"' + ((!perks.saltear && state.freeSkips <= 0) ? " disabled" : "") + '>' + skipTxt + '</button>' +
-      '<button type="button" class="btn" id="btn-rest">🥤 Descansar / Recuperar Energía (+18%)</button>';
+      '<span class="small muted">' + (starter ? "✅ Titular confirmado con la #" + state.jersey : "⚠️ Suplente (subí vínculo con DT o estatus)") + '</span><br>' +
+      '<span class="small muted">Botines: ' + (state.boots && state.boots.dur > 0 ? state.boots.name + " (" + state.boots.dur + " part.)" : "❌ Sin botines activos") + '</span></p>' +
+      '<button type="button" class="btn-3d green" id="btn-play">⚽ Jugar Partido 2D</button>' +
+      '<button type="button" class="btn-3d" id="btn-skip"' + ((!perks.saltear && state.freeSkips <= 0) ? " disabled" : "") + '>' +
+      (perks.saltear ? "⚡ Simular Partido (VIP)" : "⏭️ Simular (" + state.freeSkips + " gratis)") + '</button>' +
+      '<div class="line"><span class="small gold">⚡ Recuperar Energía antes del partido</span>' +
+      '<button type="button" class="btn-3d" id="btn-rest-vip"' + ((!perks.restVip || state.matchLimits.vipRestDone) ? " disabled" : "") + '>' +
+      (perks.restVip ? (state.matchLimits.vipRestDone ? "✅ Descanso VIP usado este partido" : "🛌 Descanso VIP (+35% Energía • 1/partido)") : "🔒 Descanso VIP (Activá en Tienda VIP)") + '</button>' +
+      '<button type="button" class="btn-3d primary" id="btn-drink-cash">🥤 Bebida Energética Pro ($350 → +30% Energía)</button>' +
+      '<button type="button" class="btn-3d gold" id="btn-drink-100">⚡ Bebida Ultra 100% ($0.10 → Energía al 100%)</button></div>';
 
     document.getElementById("btn-play").onclick = function () {
       hideToast();
-      startInteractiveMatch(rival.name, rival.rating, compName, isWorldClub || isContFinal || isLeagueFinal || (isIntl && state.season % 4 === 0), isIntl);
+      G.playMatch2D({
+        pos: state.pos,
+        starter: starter,
+        clubName: state.club.name,
+        rivalName: rival.name,
+        rivalRating: rival.rating,
+        skills: getEffectiveSkills(),
+        openModal: openModal,
+        closeModal: closeModal
+      }, function (res) {
+        applyMatchResult(rival.name, comp, isFinal, res.myGoals, res.oppGoals, res.heroPts);
+      });
     };
+
     document.getElementById("btn-skip").onclick = function () {
       if (!perks.saltear) state.freeSkips--;
-      simulateQuickMatch(rival.name, rival.rating, (isWorldClub || isContFinal || isLeagueFinal) ? compName : null);
-      toast("Partido simulado.", "");
-      saveGame();
-      renderAll();
+      var myG = Math.random() < 0.55 ? 1 : 0;
+      var oppG = Math.random() < 0.45 ? 1 : 0;
+      applyMatchResult(rival.name, comp, isFinal, myG, oppG, myG > 0 ? 1 : 0);
     };
-    document.getElementById("btn-rest").onclick = function () {
-      state.energy = clamp(state.energy + 18, 0, 100);
-      saveGame();
-      updateHUD();
-      toast("🥤 Recuperaste +18% de energía.", "");
+
+    document.getElementById("btn-rest-vip").onclick = function () {
+      state.energy = clamp(state.energy + 35, 0, 100);
+      state.matchLimits.vipRestDone = true;
+      saveGame(); renderAll();
+      toast("🛌 Descanso VIP aplicado (+35% energía).", "");
+    };
+
+    document.getElementById("btn-drink-cash").onclick = function () {
+      if (state.cash < 350) { toast("❌ Necesitás $350.", "danger"); return; }
+      state.cash -= 350;
+      state.energy = clamp(state.energy + 30, 0, 100);
+      saveGame(); renderAll();
+      toast("🥤 Tomaste bebida energética (+30%).", "");
+    };
+
+    document.getElementById("btn-drink-100").onclick = function () {
+      state.energy = 100;
+      saveGame(); renderAll();
+      toast("⚡ ¡Energía restaurada al 100% ($0.10)!", "gold");
     };
   }
 
-  function simulateQuickMatch(rivalName, rivalRating, trophyIfWin) {
-    var ovr = calcOVR();
-    var myG = Math.random() < ((state.club.rating + ovr) / 230) ? (Math.random() < 0.35 ? 2 : 1) : 0;
-    var oppG = Math.random() < (rivalRating / 145) ? 1 : 0;
-    var rec = ensureClubRecord(state.club.name);
+  function applyMatchResult(rivalName, comp, isFinal, myGoals, oppGoals, heroPts) {
+    if (isFinal && myGoals === oppGoals) {
+      if (Math.random() < 0.55) myGoals++; else oppGoals++;
+    }
+    var rec = ensureSeasonRecord();
     rec.matches++;
-    state.careerTotals.matches++;
-    state.seasonStats.matches++;
-    if (state.pos !== "ARQ" && myG > 0) { state.seasonStats.goals++; state.careerTotals.goals++; rec.goals++; }
-    if (state.pos === "ARQ" && oppG === 0) { state.seasonStats.cleanSheets++; state.careerTotals.cleanSheets++; rec.cleanSheets++; }
-    if (trophyIfWin && myG > oppG) {
-      addTrophy(trophyIfWin.replace(/^[^\w]+/, ""), state.club.name);
-      state.rep = clamp(state.rep + 12, 0, 100);
-    }
-    state.seasonStats.ratings.push(6.8);
-    state.energy = clamp(state.energy - 8, 10, 100);
-    payMatchWages(myG > 0 ? 1 : 0);
-    if (state.bootsDurability > 0) state.bootsDurability--;
-    state.matchDay++;
-  }
+    if (state.pos !== "ARQ") rec.goals += myGoals;
+    else if (oppGoals === 0) rec.cleanSheets++;
 
-  function payMatchWages(goalsOrSaves) {
-    var spPay = state.sponsor ? (state.sponsor.pay + state.sponsor.bonus * goalsOrSaves) : 0;
-    state.cash += state.club.wage + spPay;
-  }
-function startInteractiveMatch(rivalName, rivalRating, compName, isTitle, isIntl) {
-    var ovr = calcOVR();
-    var chances = state.rel.dt >= 35 ? 4 : 2;
-    var step = 0, myGoals = 0, oppGoals = 0, heroPoints = 0;
-    var box = document.getElementById("tab-content");
-
-    function renderTurn() {
-      if (step >= chances) {
-        finishInteractiveMatch(rivalName, compName, isTitle, isIntl, myGoals, oppGoals, heroPoints);
-        return;
-      }
-      var min = Math.round(12 + step * (76 / chances));
-      var isGK = state.pos === "ARQ";
-      box.innerHTML =
-        '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">' +
-        '<span class="pill">Minuto ' + min + '\'</span>' +
-        '<span class="pill gold">' + state.club.name + ' ' + myGoals + ' - ' + oppGoals + ' ' + rivalName + '</span></div>' +
-        '<p><strong>' + (isGK ? '🧤 ¡Mano a mano contra tu arco!' : '⚽ ¡Jugada clave en ataque!') + '</strong></p>' +
-        (isGK
-          ? '<button type="button" class="btn btn-primary" id="act-1">🧤 Volar abajo al palo izquierdo</button>' +
-            '<button type="button" class="btn" id="act-2">🧱 Achicar rápido al delantero</button>' +
-            '<button type="button" class="btn" id="act-3">🎯 Aguantar al medio y reaccionar</button>'
-          : '<button type="button" class="btn btn-primary" id="act-1">🚀 Remate potente cruzado</button>' +
-            '<button type="button" class="btn" id="act-2">🎯 Pase filtrado al compañero libre</button>' +
-            '<button type="button" class="btn" id="act-3">⚡ Enganche y definición al ángulo</button>');
-
-      ["act-1", "act-2", "act-3"].forEach(function (id, idx) {
-        document.getElementById(id).onclick = function () {
-          var prob = (ovr / (ovr + rivalRating)) + (state.energy / 400) + (idx === 1 ? 0.06 : 0);
-          var success = Math.random() < clamp(prob, 0.25, 0.85);
-          if (isGK) {
-            if (success) {
-              heroPoints++;
-              toast("🧤 ¡ATAJADÓN! Salvaste el arco.", "");
-            } else {
-              oppGoals++;
-              toast("❌ Gol del rival, imposible llegar.", "danger");
-            }
-          } else {
-            if (success) {
-              heroPoints++;
-              if (idx === 1) {
-                myGoals++;
-                state.seasonStats.assists++;
-                state.careerTotals.assists++;
-                toast("🎯 ¡Asistencia quirúrgica y GOL!", "");
-              } else {
-                myGoals++;
-                state.seasonStats.goals++;
-                state.careerTotals.goals++;
-                ensureClubRecord(state.club.name).goals++;
-                toast("⚽ ¡GOOOLAZO con la #" + state.jersey + "!", "gold");
-              }
-            } else {
-              if (Math.random() < 0.35) oppGoals++;
-              toast("⚠️ Se fue pegada al palo.", "");
-            }
-          }
-          step++;
-          renderTurn();
-        };
-      });
-    }
-    renderTurn();
-  }
-
-  function finishInteractiveMatch(rivalName, compName, isTitle, isIntl, myGoals, oppGoals, heroPoints) {
-    if (isTitle && myGoals === oppGoals) {
-      if (Math.random() < 0.55) { myGoals++; toast("🔥 ¡Ganaron por penales!", "gold"); }
-      else { oppGoals++; toast("💔 Perdieron por penales.", "danger"); }
-    }
-    var rec = ensureClubRecord(state.club.name);
-    rec.matches++;
-    state.careerTotals.matches++;
-    state.seasonStats.matches++;
-    if (isIntl) state.careerTotals.intlCaps++;
-    if (state.pos === "ARQ" && oppGoals === 0) {
-      state.seasonStats.cleanSheets++;
-      state.careerTotals.cleanSheets++;
-      rec.cleanSheets++;
-    }
-    var rating = clamp(6.0 + heroPoints * 1.1 + (myGoals > oppGoals ? 0.6 : 0), 5.0, 10.0);
-    state.seasonStats.ratings.push(rating);
-
-    if (myGoals > oppGoals) {
+    var won = myGoals > oppGoals;
+    if (won) {
       state.rel.dt = clamp(state.rel.dt + 4, 0, 100);
       state.rel.fans = clamp(state.rel.fans + 5, 0, 100);
+      state.idolPoints = clamp(state.idolPoints + 4 + heroPts * 2, 0, 100);
       state.rep = clamp(state.rep + 4, 0, 100);
-      if (isTitle) {
-        addTrophy(compName.replace(/^[^\w]+/, ""), isIntl ? state.country : state.club.name);
-        state.rep = clamp(state.rep + 12, 0, 100);
-        toast("🏆 ¡CAMPEÓN! Levantaste " + compName, "gold");
+      if (isFinal) {
+        rec.titles++;
+        state.trophies.push({ name: comp.replace(/^[^\w]+/, ""), season: state.season, club: state.club.name });
+        state.idolPoints = clamp(state.idolPoints + 12, 0, 100);
+        toast("🏆 ¡CAMPEÓN! Ganaste " + comp, "gold");
+      } else {
+        toast("🎉 Victoria " + myGoals + "-" + oppGoals + " ante " + rivalName, "");
       }
-    } else if (myGoals < oppGoals) {
-      state.rel.dt = clamp(state.rel.dt - 3, 0, 100);
-      state.rel.fans = clamp(state.rel.fans - 2, 0, 100);
-    }
-
-    state.energy = clamp(state.energy - 14, 5, 100);
-    payMatchWages(heroPoints);
-    if (state.bootsDurability > 0) state.bootsDurability--;
-    state.matchDay++;
-
-    if (Math.random() < 0.45 && state.matchDay <= state.totalMatches) {
-      var d = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
-      openModal(
-        '<h3>📰 Decisión Fuera de la Cancha</h3><p>' + d.text + '</p>' +
-        d.opts.map(function (o, i) {
-          return '<button type="button" class="btn" data-dil="' + i + '">' + o.label + '</button>';
-        }).join("")
-      );
-      document.querySelectorAll("[data-dil]").forEach(function (btn) {
-        btn.onclick = function () {
-          var opt = d.opts[parseInt(btn.getAttribute("data-dil"), 10)];
-          state.rel.dt = clamp(state.rel.dt + opt.dt, 0, 100);
-          state.rel.team = clamp(state.rel.team + opt.team, 0, 100);
-          state.rel.fans = clamp(state.rel.fans + opt.fans, 0, 100);
-          state.rel.love = clamp(state.rel.love + opt.love, 0, 100);
-          state.cash = Math.max(0, state.cash + opt.cash);
-          if (opt.eng) state.energy = clamp(state.energy + opt.eng, 0, 100);
-          closeModal();
-          saveGame();
-          renderAll();
-        };
-      });
     } else {
-      saveGame();
-      renderAll();
+      state.rel.dt = clamp(state.rel.dt - 2, 0, 100);
+      state.idolPoints = clamp(state.idolPoints + heroPts * 2 - 1, 0, 100);
+      toast("Resultado final: " + myGoals + "-" + oppGoals + " vs " + rivalName, "danger");
     }
+
+    var ag = getAgent();
+    var spPay = state.sponsor ? Math.round((state.sponsor.pay + state.sponsor.bonus * heroPts) * ag.sponsorMult) : 0;
+    var gross = state.club.wage + spPay;
+    var net = Math.round(gross * (1 - ag.cut));
+    state.cash += net;
+
+    state.energy = clamp(state.energy - 16, 5, 100);
+    if (state.boots && state.boots.dur > 0) state.boots.dur--;
+    state.matchDay++;
+    state.matchLimits = { trains: 0, relDone: false, vipRestDone: false };
+    saveGame();
+    renderAll();
   }
 
+  // =========================================================
+  // 2. ENTRENAR (MINIJUEGO POR HABILIDAD, 33% ENERGÍA, MÁX 2/PARTIDO)
+  // =========================================================
   function renderTrainTab() {
     var box = document.getElementById("tab-content");
-    var skillsList = [
+    var eff = getEffectiveSkills();
+    var left = 2 - state.matchLimits.trains;
+    var list = [
       { k: "vel", n: "⚡ Velocidad y Reflejos" },
-      { k: "pot", n: "💥 Potencia y Salto" },
-      { k: "tec", n: "🎯 Técnica y Control" },
+      { k: "pot", n: "💥 Potencia de Disparo" },
+      { k: "tec", n: "🎯 Técnica y Rosca" },
       { k: "vis", n: "🧠 Visión y Colocación" },
-      { k: "tl", n: "📐 Pelota Parada / Penales" }
+      { k: "tl", n: "📐 Pelota Parada" }
     ];
+
     box.innerHTML =
-      '<p class="small muted">Entrenar cuesta 15% de energía (y $150 en gimnasio privado).</p>' +
-      skillsList.map(function (s) {
-        return '<button type="button" class="btn" data-sk="' + s.k + '">' + s.n + ': <strong>' + state.skills[s.k] + '</strong> (+2)</button>';
-      }).join("") +
-      '<div class="line"><strong>⏩ Ritmo de Temporada</strong>' +
-      '<button type="button" class="btn' + (state.pace === "ALL" ? " btn-primary" : "") + '" data-pace="ALL">Todos los partidos</button>' +
-      '<button type="button" class="btn' + (state.pace === "KEY" ? " btn-primary" : "") + '" data-pace="KEY">Solo partidos clave y finales</button></div>';
+      '<div style="display:flex;justify-content:space-between;margin-bottom:6px;">' +
+      '<span class="pill">Sesiones disp.: ' + left + ' / 2</span>' +
+      '<span class="pill gold">Costo: 33% Energía</span></div>' +
+      list.map(function (s) {
+        var bonusTxt = eff[s.k] > state.skills[s.k] ? ' <span class="gold">(+' + (eff[s.k] - state.skills[s.k]) + ' botines)</span>' : '';
+        return '<button type="button" class="btn-3d" data-sk="' + s.k + '" data-sn="' + s.n + '"' + (left <= 0 ? " disabled" : "") + '>' +
+          s.n + ': <strong>' + state.skills[s.k] + '</strong>' + bonusTxt + '</button>';
+      }).join("");
 
     box.querySelectorAll("[data-sk]").forEach(function (b) {
       b.onclick = function () {
-        if (state.energy < 15) { toast("⚠️ Estás agotado, descansá primero.", "danger"); return; }
+        if (state.matchLimits.trains >= 2) { toast("⚠️ Máximo 2 entrenamientos por partido.", "danger"); return; }
+        if (state.energy < 33) { toast("⚠️ Necesitás al menos 33% de energía.", "danger"); return; }
         var k = b.getAttribute("data-sk");
-        state.skills[k] = Math.min(99, state.skills[k] + 2);
-        state.energy -= 15;
-        state.rel.dt = clamp(state.rel.dt + 2, 0, 100);
-        toast("💪 Subiste " + k.toUpperCase() + " a " + state.skills[k], "");
-        saveGame();
-        renderAll();
-      };
-    });
-    box.querySelectorAll("[data-pace]").forEach(function (b) {
-      b.onclick = function () {
-        state.pace = b.getAttribute("data-pace");
-        saveGame();
-        renderAll();
+        var sn = b.getAttribute("data-sn");
+        G.playTrainMini(sn, openModal, closeModal, function (gain) {
+          state.skills[k] = Math.min(99, state.skills[k] + gain);
+          state.energy = clamp(state.energy - 33, 0, 100);
+          state.matchLimits.trains++;
+          saveGame(); renderAll();
+          toast("💪 +" + gain + " en " + sn + "!", "");
+        });
       };
     });
   }
 
+  // =========================================================
+  // 3. VÍNCULOS (MINIJUEGO PARA LOS 4 STATUS, MÁX 1 POR PARTIDO)
+  // =========================================================
+  function renderRelTab() {
+    var box = document.getElementById("tab-content");
+    var done = state.matchLimits.relDone;
+    var targets = [
+      { k: "dt", n: "👔 Charla Táctica con el DT" },
+      { k: "team", n: "🤝 Asado con el Plantel" },
+      { k: "fans", n: "📣 Firma de Autógrafos con Hinchada" },
+      { k: "love", n: "❤️ Salida Romántica con Pareja" }
+    ];
+    box.innerHTML =
+      '<p class="small muted">Mejorá un vínculo mediante minijuego (límite: <strong>1 por partido</strong>).</p>' +
+      targets.map(function (t) {
+        return '<button type="button" class="btn-3d' + (done ? "" : " primary") + '" data-rel="' + t.k + '" data-rn="' + t.n + '"' + (done ? " disabled" : "") + '>' +
+          (done ? "✅ Ya realizaste actividad este partido" : t.n) + '</button>';
+      }).join("");
+
+    box.querySelectorAll("[data-rel]").forEach(function (b) {
+      b.onclick = function () {
+        if (state.matchLimits.relDone) return;
+        var k = b.getAttribute("data-rel");
+        var rn = b.getAttribute("data-rn");
+        G.playRelMini(rn, openModal, closeModal, function (pts) {
+          state.rel[k] = clamp(state.rel[k] + pts, 0, 100);
+          if (k === "fans" || k === "dt") state.idolPoints = clamp(state.idolPoints + 2, 0, 100);
+          state.matchLimits.relDone = true;
+          saveGame(); renderAll();
+          toast("💬 Vínculo mejorado (+" + pts + "%).", "");
+        });
+      };
+    });
+  }
+
+  // =========================================================
+  // 4. TIENDA (BOTINES CON FOTOS/SKILLS, BIENES, AGENTES Y SPONSORS)
+  // =========================================================
   function renderShopTab() {
     var box = document.getElementById("tab-content");
     var life = calcLifestyle();
+    var ag = getAgent();
     var html =
-      '<div style="display:flex;gap:6px;margin-bottom:10px;">' +
-      '<button type="button" class="btn' + (shopSub === "bienes" ? " btn-primary" : "") + '" id="sub-bienes">🏠 Bienes (' + life + '%)</button>' +
-      '<button type="button" class="btn' + (shopSub === "equipo" ? " btn-primary" : "") + '" id="sub-equipo">👟 Equipo</button>' +
-      '<button type="button" class="btn' + (shopSub === "sponsor" ? " btn-primary" : "") + '" id="sub-sponsor">🤝 Sponsors</button></div>';
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;">' +
+      '<button type="button" class="tab' + (shopSub === "botines" ? " active" : "") + '" id="s-bot">👟 Botines</button>' +
+      '<button type="button" class="tab' + (shopSub === "bienes" ? " active" : "") + '" id="s-bie">🏠 Bienes</button>' +
+      '<button type="button" class="tab' + (shopSub === "agente" ? " active" : "") + '" id="s-age">💼 Agente</button>' +
+      '<button type="button" class="tab' + (shopSub === "sponsor" ? " active" : "") + '" id="s-spo">🤝 Marca</button></div>';
 
-    if (shopSub === "bienes") {
-      html += LIFESTYLE_ITEMS.map(function (it) {
-        var owned = state.ownedItems.includes(it.id);
-        return '<button type="button" class="btn" data-buy="' + it.id + '"' + (owned ? " disabled" : "") + '>' +
-          (owned ? "✅ " : "🛒 ") + it.name + ' ($' + it.price.toLocaleString() + ' • +' + it.life + '% Vida)</button>';
+    if (shopSub === "botines") {
+      html += D.BOOTS.map(function (bt) {
+        var active = state.boots && state.boots.id === bt.id && state.boots.dur > 0;
+        var btnLbl = active ? "✅ Equipados (" + state.boots.dur + "p)" : (bt.paid ? "👑 Comprar (" + bt.realPrice + ")" : "🛒 $" + bt.price.toLocaleString());
+        return '<div class="item-card">' +
+          '<div class="item-art">' + D.artSVG("boot", bt.color, bt.stripe) + '</div>' +
+          '<div class="item-info"><strong>' + bt.name + '</strong><br><span class="gold">' + bt.desc + '</span> • ' + bt.dur + ' part.' +
+          '<button type="button" class="btn-3d mini' + (bt.paid ? " gold" : " primary") + '" data-bt="' + bt.id + '">' + btnLbl + '</button></div></div>';
       }).join("");
-    } else if (shopSub === "equipo") {
-      html +=
-        '<button type="button" class="btn" id="buy-boots1">👟 Botines / Guantes Pro ($800 • +2 OVR por 12 partidos)</button>' +
-        '<button type="button" class="btn btn-gold" id="buy-boots2">✨ Edición Limitada Oro ($2.500 • +4 OVR por 15 partidos)</button>';
+    } else if (shopSub === "bienes") {
+      html += '<p class="small muted">Nivel de Vida actual: <strong class="gold">' + life + '%</strong></p>' +
+        D.LIFESTYLE.map(function (it) {
+          var owned = state.ownedItems.includes(it.id);
+          return '<div class="item-card">' +
+            '<div class="item-art">' + D.artSVG(it.kind, it.color) + '</div>' +
+            '<div class="item-info"><strong>' + it.name + '</strong><br><span class="muted">+' + it.life + '% Vida</span>' +
+            '<button type="button" class="btn-3d mini" data-buy="' + it.id + '"' + (owned ? " disabled" : "") + '>' +
+            (owned ? "✅ Comprado" : "🛒 $" + it.price.toLocaleString()) + '</button></div></div>';
+        }).join("");
+    } else if (shopSub === "agente") {
+      html += '<p class="small muted">Agente actual: <strong class="gold">' + ag.name + '</strong></p>' +
+        D.AGENTS.map(function (a) {
+          var cur = state.agentId === a.id;
+          return '<div class="line"><strong>' + a.name + '</strong><br><span class="small muted">' + a.desc + '</span>' +
+            '<button type="button" class="btn-3d' + (cur ? " green" : "") + '" data-ag="' + a.id + '"' + (cur ? " disabled" : "") + '>' +
+            (cur ? "✅ Contratado" : "✍️ Contratar ($" + a.fee.toLocaleString() + ")") + '</button></div>';
+        }).join("");
     } else {
-      html += '<p class="small muted">Sponsor actual: <strong>' + (state.sponsor ? state.sponsor.name : "Ninguno") + '</strong></p>' +
-        SPONSORS.map(function (sp, idx) {
+      html += '<p class="small muted">Sponsor: <strong>' + (state.sponsor ? state.sponsor.name : "Ninguno") + '</strong> (Bono Agente: x' + ag.sponsorMult + ')</p>' +
+        D.SPONSORS.map(function (sp, idx) {
           var ok = state.rel.fans >= sp.fansReq && life >= sp.lifeReq;
-          return '<button type="button" class="btn" data-sp="' + idx + '"' + (!ok ? " disabled" : "") + '>' +
-            (ok ? "✍️ " : "🔒 ") + sp.name + ' (+$' + sp.pay + '/partido • Req: ' + sp.fansReq + '% Hinchada, ' + sp.lifeReq + '% Vida)</button>';
+          return '<button type="button" class="btn-3d" data-sp="' + idx + '"' + (!ok ? " disabled" : "") + '>' +
+            (ok ? "✍️ " : "🔒 ") + sp.name + ' (+$' + Math.round(sp.pay * ag.sponsorMult) + '/part • Req: ' + sp.fansReq + '% Hinchada, ' + sp.lifeReq + '% Vida)</button>';
         }).join("");
     }
-    box.innerHTML = html;
 
-    document.getElementById("sub-bienes").onclick = function () { shopSub = "bienes"; renderShopTab(); };
-    document.getElementById("sub-equipo").onclick = function () { shopSub = "equipo"; renderShopTab(); };
-    document.getElementById("sub-sponsor").onclick = function () { shopSub = "sponsor"; renderShopTab(); };
+    box.innerHTML = html;
+    document.getElementById("s-bot").onclick = function () { shopSub = "botines"; renderShopTab(); };
+    document.getElementById("s-bie").onclick = function () { shopSub = "bienes"; renderShopTab(); };
+    document.getElementById("s-age").onclick = function () { shopSub = "agente"; renderShopTab(); };
+    document.getElementById("s-spo").onclick = function () { shopSub = "sponsor"; renderShopTab(); };
+
+    box.querySelectorAll("[data-bt]").forEach(function (b) {
+      b.onclick = function () {
+        var bt = D.BOOTS.find(function (x) { return x.id === b.getAttribute("data-bt"); });
+        if (!bt) return;
+        if (!bt.paid && state.cash < bt.price) { toast("❌ No te alcanza la plata.", "danger"); return; }
+        if (!bt.paid) state.cash -= bt.price;
+        state.boots = { id: bt.id, name: bt.name, dur: bt.dur, bonus: bt.bonus };
+        saveGame(); renderAll();
+        toast("👟 Equipaste: " + bt.name, "gold");
+      };
+    });
 
     box.querySelectorAll("[data-buy]").forEach(function (b) {
       b.onclick = function () {
-        var it = LIFESTYLE_ITEMS.find(function (x) { return x.id === b.getAttribute("data-buy"); });
-        if (!it || state.cash < it.price) { toast("❌ No te alcanza la plata.", "danger"); return; }
+        var it = D.LIFESTYLE.find(function (x) { return x.id === b.getAttribute("data-buy"); });
+        if (!it || state.cash < it.price) { toast("❌ No te alcanza.", "danger"); return; }
         state.cash -= it.price;
         state.ownedItems.push(it.id);
         state.rel.love = clamp(state.rel.love + 8, 0, 100);
-        toast("🎉 Compraste: " + it.name, "gold");
-        saveGame();
-        renderAll();
+        saveGame(); renderAll();
+        toast("🎉 Adquiriste: " + it.name, "gold");
       };
     });
 
-    if (document.getElementById("buy-boots1")) {
-      document.getElementById("buy-boots1").onclick = function () {
-        if (state.cash < 800) { toast("❌ Necesitás $800.", "danger"); return; }
-        state.cash -= 800; state.bootsDurability = 12; state.bootsBonus = 2;
-        toast("👟 Equipo Pro equipado (+2 OVR).", "");
+    box.querySelectorAll("[data-ag]").forEach(function (b) {
+      b.onclick = function () {
+        var a = D.AGENTS.find(function (x) { return x.id === b.getAttribute("data-ag"); });
+        if (!a || state.cash < a.fee) { toast("❌ Necesitás $" + a.fee.toLocaleString(), "danger"); return; }
+        state.cash -= a.fee;
+        state.agentId = a.id;
         saveGame(); renderAll();
+        toast("💼 Contrataste a " + a.name, "gold");
       };
-      document.getElementById("buy-boots2").onclick = function () {
-        if (state.cash < 2500) { toast("❌ Necesitás $2.500.", "danger"); return; }
-        state.cash -= 2500; state.bootsDurability = 15; state.bootsBonus = 4;
-        toast("✨ Edición Oro equipada (+4 OVR).", "gold");
-        saveGame(); renderAll();
-      };
-    }
+    });
 
     box.querySelectorAll("[data-sp]").forEach(function (b) {
       b.onclick = function () {
-        state.sponsor = SPONSORS[parseInt(b.getAttribute("data-sp"), 10)];
-        toast("🤝 Firmaste con " + state.sponsor.name, "gold");
+        state.sponsor = D.SPONSORS[parseInt(b.getAttribute("data-sp"), 10)];
         saveGame(); renderAll();
+        toast("🤝 Nuevo sponsor: " + state.sponsor.name, "gold");
       };
     });
   }
 
+  // =========================================================
+  // 5. CASINO CON MINIJUEGOS JUGABLES
+  // =========================================================
   function renderCasinoTab() {
     var box = document.getElementById("tab-content");
     box.innerHTML =
-      '<p class="small muted">Probá suerte en la mesa VIP. Cuidado: perder mucho afecta tu relación de pareja.</p>' +
-      '<button type="button" class="btn" data-bet="250">🎲 Ruleta Rápida ($250 → gana $500)</button>' +
-      '<button type="button" class="btn" data-bet="1000">🃏 Blackjack Mano Alta ($1.000 → gana $2.000)</button>' +
-      '<button type="button" class="btn btn-gold" data-bet="5000">💎 Mesa High Roller ($5.000 → gana $10.000)</button>';
+      '<p class="small muted">Elegí una mesa para jugar el desafío y duplicar tu apuesta:</p>' +
+      '<button type="button" class="btn-3d primary" data-cm="cards" data-bet="500">🃏 Mesa Carta Mayor/Menor ($500)</button>' +
+      '<button type="button" class="btn-3d green" data-cm="penalty" data-bet="1500">⚽ Desafío Penal de Oro ($1.500)</button>' +
+      '<button type="button" class="btn-3d gold" data-cm="cards" data-bet="5000">💎 Mesa High Roller Cartas ($5.000)</button>';
 
-    box.querySelectorAll("[data-bet]").forEach(function (b) {
+    box.querySelectorAll("[data-cm]").forEach(function (b) {
       b.onclick = function () {
         var bet = parseInt(b.getAttribute("data-bet"), 10);
         if (state.cash < bet) { toast("❌ No tenés saldo suficiente.", "danger"); return; }
-        if (Math.random() < 0.47) {
-          state.cash += bet;
-          toast("💰 ¡GANASTE +$" + bet.toLocaleString() + "!", "gold");
-        } else {
-          state.cash -= bet;
-          state.rel.love = clamp(state.rel.love - 4, 0, 100);
-          toast("📉 Perdiste $" + bet.toLocaleString() + ".", "danger");
-        }
-        saveGame(); updateHUD();
+        G.playCasinoMini(b.getAttribute("data-cm"), bet, openModal, closeModal, function (win, detail) {
+          if (win) {
+            state.cash += bet;
+            toast("💰 ¡GANASTE +$" + bet.toLocaleString() + "! (" + detail + ")", "gold");
+          } else {
+            state.cash -= bet;
+            state.rel.love = clamp(state.rel.love - 4, 0, 100);
+            toast("📉 Perdiste $" + bet.toLocaleString() + " (" + detail + ")", "danger");
+          }
+          saveGame(); updateHUD();
+        });
       };
     });
   }
 
-  function renderCoperoTab() {
+  // =========================================================
+  // 6. VITRINA (2 SOLAPAS: TROFEOS Y ESTADÍSTICAS POR CLUB/AÑO/GENERAL)
+  // =========================================================
+  function renderVitrinaTab() {
     var box = document.getElementById("tab-content");
-    var rec = ensureClubRecord(state.club.name);
-    var trophiesHtml = state.trophies.length
-      ? state.trophies.map(function (t) { return '<div class="small">🏆 ' + t.name + ' (Temp. ' + t.year + ' • ' + t.club + ')</div>'; }).join("")
-      : '<p class="small muted">Aún no ganaste títulos oficiales.</p>';
+    var html =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">' +
+      '<button type="button" class="tab' + (vitrinaSub === "trofeos" ? " active" : "") + '" id="v-tro">🏆 Trofeos (' + state.trophies.length + ')</button>' +
+      '<button type="button" class="tab' + (vitrinaSub === "stats" ? " active" : "") + '" id="v-sta">📊 Estadísticas</button></div>';
 
-    box.innerHTML =
-      '<div class="line"><strong>📊 Estadísticas de Carrera</strong><br>' +
-      '<span class="small">Partidos: ' + state.careerTotals.matches + ' • Goles: ' + state.careerTotals.goals +
-      ' • Asist.: ' + state.careerTotals.assists + ' • Vallas Inv.: ' + state.careerTotals.cleanSheets +
-      '<br>Títulos: ' + state.careerTotals.titles + ' • Balones de Oro: ' + state.careerTotals.ballonDors + ' • Reputación: ' + state.rep + '%</span></div>' +
-      '<div class="line"><strong>🏟️ Estatus en ' + state.club.name + '</strong><br>' +
-      '<span class="small gold">' + getClubStatus(state.club.name) + ' (' + rec.seasons + ' temp. / ' + rec.titles + ' títulos)</span></div>' +
-      '<div class="line"><strong>🏆 Vitrina de Trofeos</strong>' + trophiesHtml + '</div>' +
-      (state.age >= 33 ? '<button type="button" class="btn btn-danger" id="btn-retire">🏁 Retirarse como Leyenda</button>' : '');
+    if (vitrinaSub === "trofeos") {
+      html += state.trophies.length
+        ? state.trophies.map(function (t) {
+            return '<div class="line">🏆 <strong>' + t.name + '</strong><br><span class="small gold">Temporada ' + t.season + ' • ' + t.club + '</span></div>';
+          }).join("")
+        : '<p class="small muted">Todavía no levantaste copas oficiales.</p>';
+    } else {
+      var clubs = [];
+      state.records.forEach(function (r) { if (!clubs.includes(r.club)) clubs.push(r.club); });
 
+      html += '<select id="sel-stat-filter" class="inp-3d" style="margin-bottom:8px;">' +
+        '<option value="ALL"' + (statFilter === "ALL" ? " selected" : "") + '>🌐 Carrera Completa (General)</option>' +
+        clubs.map(function (c) {
+          return '<option value="CLUB:' + c + '"' + (statFilter === "CLUB:" + c ? " selected" : "") + '>🏟️ Club: ' + c + '</option>';
+        }).join("") +
+        state.records.map(function (r) {
+          var key = "YEAR:" + r.season;
+          return '<option value="' + key + '"' + (statFilter === key ? " selected" : "") + '>📅 Año / Temp. ' + r.season + ' (' + r.club + ')</option>';
+        }).join("") + '</select>';
+
+      var filtered = state.records.filter(function (r) {
+        if (statFilter === "ALL") return true;
+        if (statFilter.indexOf("CLUB:") === 0) return r.club === statFilter.slice(5);
+        if (statFilter.indexOf("YEAR:") === 0) return r.season === parseInt(statFilter.slice(5), 10);
+        return true;
+      });
+
+      var tot = { m: 0, g: 0, cs: 0, t: 0 };
+      filtered.forEach(function (r) { tot.m += r.matches; tot.g += r.goals; tot.cs += r.cleanSheets; tot.t += r.titles; });
+
+      html += '<div class="line">' +
+        '<p class="small">⚽ Partidos jugados: <strong>' + tot.m + '</strong></p>' +
+        '<p class="small">🥅 Goles convertidos: <strong>' + tot.g + '</strong></p>' +
+        '<p class="small">🧤 Vallas invictas: <strong>' + tot.cs + '</strong></p>' +
+        '<p class="small">🏆 Títulos ganados: <strong class="gold">' + tot.t + '</strong></p>' +
+        '<p class="small">💎 Valor de mercado: <strong class="gold">' + calcMarketValue() + '</strong></p></div>';
+    }
+
+    if (state.age >= 33) {
+      html += '<button type="button" class="btn-3d danger" id="btn-retire">🏁 Retirarse como Leyenda</button>';
+    }
+
+    box.innerHTML = html;
+    document.getElementById("v-tro").onclick = function () { vitrinaSub = "trofeos"; renderVitrinaTab(); };
+    document.getElementById("v-sta").onclick = function () { vitrinaSub = "stats"; renderVitrinaTab(); };
+    if (document.getElementById("sel-stat-filter")) {
+      document.getElementById("sel-stat-filter").onchange = function () { statFilter = this.value; renderVitrinaTab(); };
+    }
     if (document.getElementById("btn-retire")) {
       document.getElementById("btn-retire").onclick = retirePlayer;
     }
   }
 
+  // =========================================================
+  // FIN DE TEMPORADA Y OFERTAS (CON BONO DE REPRESENTANTE)
+  // =========================================================
   function openEndOfSeason() {
-    var rec = ensureClubRecord(state.club.name);
-    rec.seasons++;
-    var avgRat = state.seasonStats.ratings.length
-      ? (state.seasonStats.ratings.reduce(function (a, b) { return a + b; }, 0) / state.seasonStats.ratings.length)
-      : 6.5;
-
-    var ballonMsg = "";
-    if (calcOVR() >= 84 && avgRat >= 7.6 && state.seasonStats.titles >= 1 && Math.random() < 0.5) {
-      state.careerTotals.ballonDors++;
-      ballonMsg = '<p class="gold"><strong>🌟 ¡GANASTE EL BALÓN DE ORO DE LA TEMPORADA!</strong></p>';
-    }
-
-    var offers = CLUBS.filter(function (c) {
-      return c.name !== state.club.name && (perks.elegirClub || state.rep >= c.repReq);
-    }).slice(0, 4);
+    var ag = getAgent();
+    var effRep = state.rep + ag.offerBonus;
+    var offers = D.CLUBS.filter(function (c) {
+      return c.name !== state.club.name && (perks.elegirClub || effRep >= c.repReq);
+    }).slice(-4);
 
     openModal(
       '<h3>📅 Fin de Temporada ' + state.season + ' (' + state.age + ' años)</h3>' +
-      ballonMsg +
-      '<p class="small">Promedio: <strong>' + avgRat.toFixed(1) + '</strong> • Estatus en ' + state.club.name + ': <strong>' + getClubStatus(state.club.name) + '</strong></p>' +
-      '<button type="button" class="btn btn-primary" id="btn-stay">✍️ Renovar en ' + state.club.name + ' (mantener #' + state.jersey + ')</button>' +
-      offers.map(function (c, idx) {
-        return '<button type="button" class="btn" data-offer="' + idx + '">✈️ Fichar por ' + c.name + ' ($' + c.wage + '/partido)</button>';
-      }).join("") +
-      (state.age >= 36 ? '<button type="button" class="btn btn-danger" id="btn-modal-retire">🏁 Colgar los botines y entrar al Salón de la Fama</button>' : '')
+      '<p class="small">Valor de ficha: <strong class="gold">' + calcMarketValue() + '</strong> • Estatus: <strong>' + getIdolStatus().name + '</strong></p>' +
+      '<button type="button" class="btn-3d green" id="btn-stay">✍️ Renovar en ' + state.club.name + '</button>' +
+      offers.map(function (c, i) {
+        return '<button type="button" class="btn-3d" data-of="' + i + '">✈️ Fichar por ' + c.name + ' ($' + c.wage.toLocaleString() + '/part)</button>';
+      }).join("")
     );
 
-    function nextSeason(newClub) {
+    function advance(newClub) {
       if (newClub) {
         state.club = newClub;
-        ensureClubRecord(newClub.name);
+        state.idolPoints = 15;
+      } else {
+        state.idolPoints = clamp(state.idolPoints + 8, 0, 100);
       }
       state.age++;
       state.season++;
       state.matchDay = 1;
       state.freeSkips = 3;
       state.energy = 100;
-      state.seasonStats = { matches: 0, goals: 0, assists: 0, cleanSheets: 0, ratings: [], titles: 0 };
-      if (state.age >= 32) {
-        state.skills.vel = Math.max(50, state.skills.vel - 1);
-      }
+      state.matchLimits = { trains: 0, relDone: false, vipRestDone: false };
+      ensureSeasonRecord();
       closeModal();
       saveGame();
       renderAll();
     }
 
-    document.getElementById("btn-stay").onclick = function () { nextSeason(null); };
-    document.querySelectorAll("[data-offer]").forEach(function (b) {
-      b.onclick = function () {
-        nextSeason(offers[parseInt(b.getAttribute("data-offer"), 10)]);
-      };
+    document.getElementById("btn-stay").onclick = function () { advance(null); };
+    document.querySelectorAll("[data-of]").forEach(function (b) {
+      b.onclick = function () { advance(offers[parseInt(b.getAttribute("data-of"), 10)]); };
     });
-    if (document.getElementById("btn-modal-retire")) {
-      document.getElementById("btn-modal-retire").onclick = function () {
-        closeModal();
-        retirePlayer();
-      };
-    }
   }
 
   function retirePlayer() {
-    var bestClub = state.club.name;
-    var bestScore = -1;
-    Object.keys(state.clubHistory).forEach(function (cn) {
-      var r = state.clubHistory[cn];
-      var sc = r.seasons * 2 + r.titles * 3;
-      if (sc > bestScore) { bestScore = sc; bestClub = cn; }
-    });
-    ensureClubRecord(bestClub).retiredNumber = state.jersey;
-
     var hof = JSON.parse(getStore(HOF_KEY) || "[]");
     hof.unshift({
       name: state.name,
-      gender: state.gender,
       pos: state.pos,
       jersey: state.jersey,
-      idolClub: bestClub,
-      titles: state.careerTotals.titles,
-      ballonDors: state.careerTotals.ballonDors
+      idolClub: state.club.name,
+      titles: state.trophies.length,
+      maxVal: calcMarketValue()
     });
     setStore(HOF_KEY, JSON.stringify(hof));
     state.active = false;
     saveGame();
-
-    openModal(
-      '<h3>🏛️ ¡LEYENDA RETIRADA!</h3>' +
-      '<p><strong>' + bestClub + '</strong> retiró oficialmente la camiseta <strong>#' + state.jersey + '</strong> en tu honor.</p>' +
-      '<p class="small">Títulos totales: ' + state.careerTotals.titles + ' • Balones de Oro: ' + state.careerTotals.ballonDors + '</p>' +
-      '<button type="button" class="btn btn-gold" id="btn-end-hof">Ver Salón de la Fama</button>'
-    );
-    document.getElementById("btn-end-hof").onclick = function () {
-      closeModal();
-      document.getElementById("btn-hof").click();
-    };
+    document.getElementById("btn-hof").click();
   }
 
   refreshMenu();
