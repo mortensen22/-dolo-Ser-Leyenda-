@@ -439,20 +439,3 @@
     var spPay = state.sponsor ? (state.sponsor.pay + state.sponsor.bonus * goalsOrSaves) : 0;
     state.cash += state.club.wage + spPay;
   }
-
-  function startInteractiveMatch(rivalName, rivalRating, compName, isTitle, isIntl) {
-    var ovr = calcOVR();
-    var chances = state.rel.dt >= 35 ? 4 : 2;
-    var step = 0, myGoals = 0, oppGoals = 0, heroPoints = 0;
-    var box = document.getElementById("tab-content");
-
-    function renderTurn() {
-      if (step >= chances) {
-        finishInteractiveMatch(rivalName, compName, isTitle, isIntl, myGoals, oppGoals, heroPoints);
-        return;
-      }
-      var min = Math.round(12 + step * (76 / chances));
-      var isGK = state.pos === "ARQ";
-      box.innerHTML =
-        '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">' +
-  
