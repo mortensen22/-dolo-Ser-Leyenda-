@@ -8,79 +8,78 @@
 </head>
 <body>
   <div class="app">
-    <header class="header">
+    <header class="header-3d">
       <div>
         <strong id="top-title">ÍDOLO: SER LEYENDA</strong>
-        <div class="sub" id="top-sub">Menú Principal</div>
+        <div class="sub" id="top-sub">Carrera Futbolística</div>
       </div>
       <div class="top-btns">
-        <button type="button" class="badge" id="btn-home">🏠</button>
-        <button type="button" class="badge" id="btn-vip-open">👑 VIP</button>
+        <button type="button" class="btn-3d mini" id="btn-home">🏠</button>
+        <button type="button" class="btn-3d mini gold" id="btn-vip-open">👑 VIP</button>
       </div>
     </header>
 
     <div id="toast" class="toast hidden"></div>
 
-    <!-- MODAL GENÉRICO (Dilemas, Despedidas, Placas Compartibles) -->
+    <!-- MODAL PARA MINIJUEGOS, CASINO Y EVENTOS -->
     <div id="modal-overlay" class="modal-overlay hidden">
-      <div class="modal-card" id="modal-body"></div>
+      <div class="modal-card-3d" id="modal-body"></div>
     </div>
 
-    <!-- TIENDA VIP MODULAR -->
-    <section id="screen-vip" class="card-panel hidden">
-      <h3 class="gold">👑 Tienda VIP Modular</h3>
-      <p class="muted small">Todos los partidos son jugables gratis. Activá ventajas individuales o el Pack Total:</p>
+    <!-- TIENDA VIP / MICROPAGOS -->
+    <section id="screen-vip" class="panel-3d hidden">
+      <h3 class="gold">👑 Pase Leyenda y Mejoras</h3>
+      <p class="muted small">Ventajas permanentes y consumibles especiales:</p>
       <div id="vip-list"></div>
-      <button type="button" class="btn btn-primary" id="btn-vip-close">Volver</button>
+      <button type="button" class="btn-3d primary" id="btn-vip-close">Volver</button>
     </section>
 
-    <!-- MENÚ PRINCIPAL -->
-    <section id="screen-menu" class="card-panel">
-      <div class="hero">
-        <div class="hero-icon">⚽🏆</div>
-        <h1>ÍDOLO: SER LEYENDA</h1>
-        <p class="muted">Construí tu historia, ganá todas las copas y retirá tu camiseta.</p>
+    <!-- MENÚ PRINCIPAL 3D -->
+    <section id="screen-menu" class="panel-3d menu-hero">
+      <div class="stadium-badge">
+        <div class="trophy-glow">⚽🏆</div>
+        <h1 class="title-3d">ÍDOLO<br><span>SER LEYENDA</span></h1>
+        <p class="muted small">Del potrero a la gloria mundial. Retirá tu camiseta.</p>
       </div>
-      <button type="button" class="btn btn-primary hidden" id="btn-continue">▶️ Continuar Carrera</button>
-      <button type="button" class="btn btn-center" id="btn-new">✨ Nueva Carrera (Masculino / Femenino)</button>
-      <button type="button" class="btn btn-center" id="btn-hof">🏛️ Salón de la Fama</button>
-      <button type="button" class="btn btn-gold" id="btn-menu-vip">👑 Pase Leyenda y Mejoras</button>
+      <button type="button" class="btn-3d primary hidden" id="btn-continue">▶️ Continuar Carrera</button>
+      <button type="button" class="btn-3d green" id="btn-new">✨ Nueva Carrera</button>
+      <button type="button" class="btn-3d" id="btn-hof">🏛️ Salón de la Fama</button>
+      <button type="button" class="btn-3d gold" id="btn-menu-vip">👑 Tienda VIP y Especiales</button>
     </section>
 
     <!-- SALÓN DE LA FAMA -->
-    <section id="screen-hof" class="card-panel hidden">
+    <section id="screen-hof" class="panel-3d hidden">
       <h3 class="gold">🏛️ Salón de la Fama</h3>
       <div id="hof-list"></div>
-      <button type="button" class="btn btn-primary" id="btn-hof-back">Volver al Menú</button>
+      <button type="button" class="btn-3d primary" id="btn-hof-back">Volver al Menú</button>
     </section>
 
     <!-- CREACIÓN DE FUTBOLISTA -->
-    <section id="screen-create" class="card-panel hidden">
-      <h3>Crear Futbolista</h3>
-
-      <label class="lbl">Rama / Circuito</label>
-      <select id="inp-gender">
+    <section id="screen-create" class="panel-3d hidden">
+      <h3>📋 Ficha de Debut</h3>
+      <label class="lbl">Circuito</label>
+      <select id="inp-gender" class="inp-3d">
         <option value="M">Fútbol Masculino</option>
         <option value="F">Fútbol Femenino</option>
       </select>
 
       <label class="lbl">Nombre y Apellido</label>
-      <input id="inp-name" value="Nicolás M." maxlength="24" />
+      <input id="inp-name" class="inp-3d" value="Nicolás M." maxlength="22" />
 
-      <label class="lbl">Nacionalidad</label>
-      <select id="inp-country">
+      <label class="lbl">Selección Nacional</label>
+      <select id="inp-country" class="inp-3d">
         <option value="Argentina">Argentina</option>
         <option value="Brasil">Brasil</option>
         <option value="España">España</option>
         <option value="Uruguay">Uruguay</option>
         <option value="Colombia">Colombia</option>
-        <option value="Italia">Italia</option>
+        <option value="Inglaterra">Inglaterra</option>
       </select>
 
       <div class="row-2">
         <div>
           <label class="lbl">Posición</label>
-          <select id="inp-pos">
+          <select id="inp-pos" class="inp-3d">
             <option value="ARQ">Arquero/a (ARQ)</option>
             <option value="DEF">Defensor/a (DEF)</option>
             <option value="VOL">Volante (VOL)</option>
@@ -89,42 +88,53 @@
         </div>
         <div>
           <label class="lbl">Dorsal (1-99)</label>
-          <input id="inp-num" type="number" min="1" max="99" value="9" />
+          <input id="inp-num" class="inp-3d" type="number" min="1" max="99" value="9" />
         </div>
       </div>
 
       <div id="vip-club-wrap" class="hidden">
         <label class="lbl gold">🎯 Elegir Club Inicial (VIP)</label>
-        <select id="inp-club"></select>
+        <select id="inp-club" class="inp-3d"></select>
       </div>
 
-      <button type="button" class="btn btn-primary" id="btn-start">Debutar como Profesional</button>
-      <button type="button" class="btn btn-center" id="btn-create-back">Cancelar</button>
+      <button type="button" class="btn-3d green" id="btn-start">✍️ Firmar Primer Contrato</button>
+      <button type="button" class="btn-3d" id="btn-create-back">Cancelar</button>
     </section>
 
     <!-- PANTALLA PRINCIPAL DE CARRERA -->
     <section id="screen-game" class="hidden">
       <div class="hud-top">
-        <div class="hud-pill">⚡ Energía <strong id="v-eng">95%</strong></div>
-        <div class="hud-pill">💵 Plata <strong id="v-cash">$1.200</strong></div>
-        <div class="hud-pill">⭐ Media <strong id="v-ovr">60</strong></div>
+        <div class="hud-pill">⚡ <strong id="v-eng">100%</strong></div>
+        <div class="hud-pill">💵 <strong id="v-cash">$1.200</strong></div>
+        <div class="hud-pill">⭐ <strong id="v-ovr">60</strong></div>
+        <div class="hud-pill gold">💎 <strong id="v-val">$50K</strong></div>
       </div>
 
+      <!-- LÍNEA DE ESTATUS DE ÍDOLO -->
+      <div class="idol-strip">
+        <div class="idol-top">
+          <span class="small">Estatus: <strong id="v-idol-rank" class="gold">Reserva</strong></span>
+          <span class="small muted" id="v-idol-pts">0 / 100 pts</span>
+        </div>
+        <div class="idol-steps" id="idol-steps"></div>
+      </div>
+
+      <!-- 4 RELACIONES -->
       <div class="rel-grid">
         <div class="rel-box">
-          <div class="rel-lbl"><span>DT</span><span id="v-dt">65%</span></div>
+          <div class="rel-lbl"><span>👔 DT</span><span id="v-dt">60%</span></div>
           <div class="bar"><div id="b-dt" class="bar-fill"></div></div>
         </div>
         <div class="rel-box">
-          <div class="rel-lbl"><span>Equipo</span><span id="v-team">60%</span></div>
+          <div class="rel-lbl"><span>🤝 Equipo</span><span id="v-team">60%</span></div>
           <div class="bar"><div id="b-team" class="bar-fill blue"></div></div>
         </div>
         <div class="rel-box">
-          <div class="rel-lbl"><span>Hinchada</span><span id="v-fans">30%</span></div>
+          <div class="rel-lbl"><span>📣 Hinchada</span><span id="v-fans">30%</span></div>
           <div class="bar"><div id="b-fans" class="bar-fill gold"></div></div>
         </div>
         <div class="rel-box">
-          <div class="rel-lbl"><span>Pareja</span><span id="v-love">50%</span></div>
+          <div class="rel-lbl"><span>❤️ Pareja</span><span id="v-love">50%</span></div>
           <div class="bar"><div id="b-love" class="bar-fill pink"></div></div>
         </div>
       </div>
@@ -132,16 +142,18 @@
       <nav class="nav-tabs">
         <button type="button" class="tab active" data-tab="match">⚽ Partido</button>
         <button type="button" class="tab" data-tab="train">🏋️ Entrenar</button>
-        <button type="button" class="tab" data-tab="shop">🛍️ Vida/Tienda</button>
+        <button type="button" class="tab" data-tab="rel">💬 Vínculos</button>
+        <button type="button" class="tab" data-tab="shop">🛍️ Tienda</button>
         <button type="button" class="tab" data-tab="casino">🎰 Casino</button>
-        <button type="button" class="tab" data-tab="copero">🏆 Vitrina</button>
+        <button type="button" class="tab" data-tab="vitrina">🏆 Vitrina</button>
       </nav>
 
-      <div id="tab-content" class="card-panel"></div>
+      <div id="tab-content" class="panel-3d"></div>
     </section>
   </div>
 
+  <script src="data.js"></script>
+  <script src="games.js"></script>
   <script src="app.js"></script>
 </body>
-          </html>
-          
+</html>
